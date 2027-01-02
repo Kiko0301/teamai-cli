@@ -516,9 +516,12 @@ describe('teamai score --session', () => {
     expect(printed.mock.calls.map((call) => call.join(' ')).join('\n')).toContain('First prompt: /review-notes check the README');
   });
 
-  it('prints the whole /name args the member typed when the args hold a less-than sign', async () => {
+  it.each([
+    '<command-message>review</command-message>\n<command-name>/review</command-name>',
+    '<command-name>/review</command-name>\n<command-message>review</command-message>',
+  ])('prints the whole /name args including a less-than sign after %s', async (header) => {
     const config = await fixture();
-    plantClaudeSession(path.join(root, 'app'), '<command-message>review</command-message>\n<command-name>/review</command-name>\n<command-args>check whether attempts < 3 in src/client.ts</command-args>');
+    plantClaudeSession(path.join(root, 'app'), `${header}\n<command-args>check whether attempts < 3 in src/client.ts</command-args>`);
     const printed = vi.spyOn(console, 'log').mockImplementation(() => {});
     fakeClaude('good');
 

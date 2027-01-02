@@ -173,11 +173,11 @@ export function extractUserText(text: string): string {
 }
 
 const COMMAND_RECORD = /^\s*(?:<(command-message|command-name|command-args)>[\s\S]*?<\/\1>\s*)+$/;
-const TYPED_COMMAND = /<command-name>(\/[^<\s]+)<\/command-name>(?:\s*<command-args>([\s\S]*?)<\/command-args>)?/;
+const TYPED_COMMAND = /<command-name>(\/[^<\s]+)<\/command-name>(?:\s*<command-message>[^<]*<\/command-message>)?(?:\s*<command-args>([\s\S]*?)<\/command-args>)?/;
 
 /**
  * What the member typed in a user message, without the text the tool injected around it, or '' when it holds none.
- * Claude Code keeps a typed `/name args` as a message of only `<command-name>` and `<command-args>` tags.
+ * Claude Code can put the command-message label before or after the command name.
  */
 export function typedText(text: string): string {
   const command = COMMAND_RECORD.test(text) ? TYPED_COMMAND.exec(text) : null;
