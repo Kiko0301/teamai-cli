@@ -262,9 +262,9 @@ function titleOf(platform: 'pi' | 'omp', parsed: ParsedFile, branch: PiRecord[],
 
   for (const message of messages) {
     if (message.role !== 'user') continue;
-    const first = message.content.find((block) => block.type === 'text');
+    const text = message.content.flatMap((block) => block.type === 'text' ? [block.text] : []).join(' ').trim();
 
-    if (first?.type === 'text' && first.text.trim()) return first.text.trim().split(/\r?\n/, 1)[0]!.slice(0, 100);
+    if (text) return text.split(/\r?\n/, 1)[0]!.slice(0, 100);
   }
 
   return fallbackTitle(parsed.header.id ?? path.basename(parsed.filePath, '.jsonl'));

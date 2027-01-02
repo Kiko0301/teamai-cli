@@ -57,6 +57,20 @@ describe('the pi and omp session platforms', () => {
     expect(session.metadata?.model).toBe('provider/model-b');
   });
 
+  it('uses the first line across text blocks for an unnamed Pi session', async () => {
+    const content = [
+      { type: 'text', text: 'Compare' },
+      { type: 'image', data: 'aW1hZ2U=', mimeType: 'image/png' },
+      { type: 'text', text: 'the parser output\nKeep the comments.' },
+    ];
+    const { adapter, id, cwd } = fixture('pi', [
+      { type: 'message', id: 'compare', parentId: null, message: { role: 'user', content } },
+    ]);
+
+    expect((await adapter.listConversations(cwd))[0]?.title).toBe('Compare the parser output');
+    expect((await adapter.readSession({ sessionId: id })).title).toBe('Compare the parser output');
+  });
+
   it('uses OMP title changes after the fixed first-line title slot', async () => {
     const { adapter, id } = fixture('omp', [{ type: 'title_change', id: 't1', parentId: 'a2', timestamp: '2026-01-02T03:04:06Z', title: 'Renamed', activeLeafId: 't1' }]);
     expect((await adapter.listConversations())[0]!.title).toBe('Renamed');
